@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chaîne de valeur IA v2 — Juillet 2026</title>
+<style>
+  :root{
+    --ink:#101820;
+    --paper:#EDEAE2;
+    --card:#F7F5EF;
+    --wafer:#274156;
+    --copper:#B4702E;
+    --copper-hot:#D98324;
+    --mist:#8A97A0;
+    --line:#C9C4B6;
+    --forest:#1F5E3E;
+    --danger:#A83A1E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    padding:32px 20px 48px;
+    max-width:920px;margin:0 auto;
+    -webkit-font-smoothing:antialiased;
+  }
+  header{margin-bottom:24px;border-bottom:2px solid var(--ink);padding-bottom:16px}
+  .eyebrow{font-family:"SF Mono","Consolas",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--copper)}
+  h1{font-size:clamp(24px,4vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin-top:6px}
+  .sub{margin-top:8px;font-size:13px;color:#4a5560;max-width:64ch}
+
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin:16px 0 10px;font-size:11px}
+  .legend span{display:inline-flex;align-items:center;gap:6px;color:#4a5560}
+  .dot{width:10px;height:10px;border-radius:2px;display:inline-block}
+
+  .chain{display:flex;flex-direction:column}
+  .layer{
+    display:grid;
+    grid-template-columns:112px 1fr 156px;
+    border:1px solid var(--line);
+    border-left:6px solid var(--wafer);
+    background:var(--card);
+    position:relative;
+  }
+  .layer + .connector{height:18px;display:flex;justify-content:center;align-items:center;position:relative}
+  .connector::before{content:"";width:2px;height:100%;background:var(--ink);opacity:.35}
+  .connector::after{content:"▼";position:absolute;font-size:8px;color:var(--ink);opacity:.5;bottom:-1px}
+
+  .layer.hot{border-left-color:var(--copper-hot);background:#FBF3E6}
+  .layer.was-hot{border-left-color:var(--copper)}
+  .layer.next-hot{border-left-color:var(--copper-hot);border-left-style:double}
+  .layer.forest-layer{border-left-color:var(--forest);background:#EAF2EC;border-color:#9DB8A6}
+  .layer.contested{border-left-color:var(--danger);background:#F7ECE8}
+
+  .col-role{
+    padding:12px 10px;
+    border-right:1px dashed var(--line);
+    font-family:"SF Mono","Consolas",monospace;
+    font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:#5a6570;display:flex;flex-direction:column;justify-content:center;gap:3px;
+  }
+  .col-role b{font-size:11.5px;color:var(--ink);letter-spacing:.04em}
+
+  .col-main{padding:12px 14px}
+  .who{font-size:14.5px;font-weight:700;letter-spacing:-.01em}
+  .who .tick{font-family:"SF Mono","Consolas",monospace;font-size:10.5px;font-weight:600;color:var(--copper);margin-left:3px}
+  .what{font-size:12px;color:#3d4750;margin-top:4px;line-height:1.45}
+  .flag{display:inline-block;font-family:"SF Mono","Consolas",monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:2px;margin-top:7px;margin-right:5px}
+  .flag.hot{background:var(--copper-hot);color:#fff}
+  .flag.next{border:1px solid var(--copper-hot);color:var(--copper-hot)}
+  .flag.past{background:var(--copper);color:#fff;opacity:.75}
+  .flag.you{background:var(--forest);color:#fff}
+  .flag.gap{border:1px dashed #7a4f1f;color:#7a4f1f}
+  .flag.war{background:var(--danger);color:#fff}
+
+  .col-metrics{
+    padding:12px 12px;
+    border-left:1px dashed var(--line);
+    display:flex;flex-direction:column;justify-content:center;gap:5px;
+    background:rgba(39,65,86,.04);
+  }
+  .metric{display:flex;justify-content:space-between;align-items:baseline;font-family:"SF Mono","Consolas",monospace}
+  .metric .k{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:#6b7680}
+  .metric .v{font-size:13px;font-weight:700}
+  .metric .v.small{font-size:10.5px;font-weight:600}
+  .v.cheap{color:#1F5E3E}
+  .v.rich{color:#A83A1E}
+
+  .strip{margin-top:34px;border-top:2px solid var(--ink);padding-top:14px}
+  .strip h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-family:"SF Mono","Consolas",monospace}
+  .timeline{display:flex;margin-top:14px;border:1px solid var(--line);background:var(--card)}
+  .t-cell{flex:1;padding:10px 10px 12px;border-right:1px dashed var(--line);position:relative}
+  .t-cell:last-child{border-right:none}
+  .t-year{font-family:"SF Mono","Consolas",monospace;font-size:10px;color:#6b7680;letter-spacing:.1em}
+  .t-what{font-size:12px;font-weight:700;margin-top:3px}
+  .t-note{font-size:10.5px;color:#4a5560;margin-top:2px;line-height:1.35}
+  .t-cell.done .t-what{color:var(--copper)}
+  .t-cell.now{background:#FBF3E6}
+  .t-cell.now .t-what{color:var(--copper-hot)}
+  .t-cell.next .t-what{color:var(--wafer)}
+  .t-cell.now::before{content:"● EN COURS";position:absolute;top:-9px;left:8px;background:var(--copper-hot);color:#fff;font-family:"SF Mono",monospace;font-size:8px;letter-spacing:.12em;padding:2px 6px;border-radius:2px}
+
+  .war-box{margin-top:26px;border:2px solid var(--danger);background:#F7ECE8;padding:16px 18px}
+  .war-box h2{font-family:"SF Mono","Consolas",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--danger)}
+  .war-box p{font-size:12.5px;line-height:1.55;margin-top:8px;color:#3d3029}
+  .war-box .vs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+  .war-box .side{background:#fff;border:1px solid #DCC5BA;padding:10px 12px}
+  .war-box .side h3{font-size:11px;font-family:"SF Mono",monospace;letter-spacing:.1em;text-transform:uppercase}
+  .war-box .side.dead h3{color:var(--danger)}
+  .war-box .side.alive h3{color:var(--forest)}
+  .war-box .side p{font-size:11.5px;margin-top:6px}
+
+  footer{margin-top:24px;font-size:10.5px;color:#6b7680;line-height:1.5;font-family:"SF Mono","Consolas",monospace}
+
+  @media (max-width:640px){
+    .layer{grid-template-columns:1fr}
+    .col-role{flex-direction:row;align-items:center;border-right:none;border-bottom:1px dashed var(--line);padding:8px 12px}
+    .col-metrics{flex-direction:row;flex-wrap:wrap;gap:12px;border-left:none;border-top:1px dashed var(--line)}
+    .timeline{flex-direction:column}
+    .t-cell{border-right:none;border-bottom:1px dashed var(--line)}
+    .war-box .vs{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">SABLE → TOKEN → OPS · V2 CORRIGÉE · 23 JUILLET 2026</div>
+  <h1>La chaîne de valeur de l'IA — 12 couches,<br>zéro naïveté</h1>
+  <p class="sub">Correction de la v1 : packaging, optique et power sortis en couches propres (les prochains bottlenecks), et la couche Ops/Appli repeuplée avec ses vrais joueurs — c'est la couche la plus contestée du marché, pas un refuge.</p>
+</header>
+
+<div class="legend">
+  <span><span class="dot" style="background:var(--copper-hot)"></span>Bottleneck actuel</span>
+  <span><span class="dot" style="background:var(--copper)"></span>Ex-bottleneck</span>
+  <span><span class="dot" style="border:1px solid var(--copper-hot);background:transparent"></span>Prochain bottleneck</span>
+  <span><span class="dot" style="background:var(--danger)"></span>Couche en guerre existentielle</span>
+  <span><span class="dot" style="background:var(--forest)"></span>Position Forest</span>
+</div>
+
+<div class="chain">
+
+  <div class="layer">
+    <div class="col-role"><b>ÉQUIPEMENT</b><span>litho EUV</span></div>
+    <div class="col-main">
+      <div class="who">ASML <span class="tick">ASML</span></div>
+      <div class="what">Monopole litho. Sans elle rien ne se grave sous 7nm.</div>
+    </div>
+    <div class="col-metrics">
+      <div class="metric"><span class="k">P/E</span><span class="v rich">~60x</span></div>
+      <div class="metric"><span class="k">Moat</span><span class="v small">Monopole</span></div>
+    </div>
+  </div>
+  <div class="connector"></div>
+
+  <div class="layer">
+    <div class="col-role"><b>FONDERIE</b><span>gravure</span></div>
+    <div class="col-main">
+      <div class="who">TSMC <span class="tick">TSM</span></div>
+      <div class="what">Grave Nvidia, AMD, Apple. Capex 2026 relevé à ~60 Md$. Q2 : profits +77%.</div>
+    </div>
+    <div class="col-metrics">
+      <div class="metric"><span class="k">P/E</span><span class="v">~35x</span></div>
+      <div class="metric"><span class="k">Fwd 27</span><span class="v small cheap">~19x</span></div>
+    </div>
+  </div>
+  <div class="connector"></div>
+
+  <div class="layer next-hot">
+    <div class="col-role"><b>PACKAGING</b><span>hybrid bonding · CoWoS</span></div>
+    <div class="col-main">
+      <div class="who">BESI <span class="tick">BESI</span> · ASMPT <span class="tick">0522.HK</span> · AMAT <span class="tick">AMAT</span></div>
+      <div class="what">Le lien physique GPU↔HBM↔chiplets. BESI quasi-monopole hybrid bonding : commandes Q2 ×2,3 (293 M€), 21 clients vs 15, AMAT détient 9% du capital. ASP plusieurs fois la génération précédente.</div>
+      <span class="flag next">BOTTLENECK 2026-27</span>
+    </div>
+    <div class="col-metrics">
+      <div class="metric"><span class="k">Commandes Q2</span><span class="v cheap">×2,3</span></div>
+      <div class="metric"><span class="k">Cyclicité</span><span class="v small rich">violente</span></div>
+    </div>
+  </div>
+  <div class="connector"></div>
+
+  <div class="layer was-hot">
+    <div class="col-role"><b>COMPUTE</b><span>GPU / ASIC</span></div>
+    <div class="col-main">
+      <div class="who">Nvidia <span class="tick">NVDA</span> · Broadcom <span class="tick">AVGO</span> · AMD <span class="tick">AMD</span></div>
+      <div class="what">L'inference favorise l'ASIC efficace vs le GPU généraliste : TPU Google, "Jalapeño" OpenAI×AVGO (conçu en 9 mois, déploiement fin 2026). Backlog AVGO 110 Md$, deals Apple/Google → 2031.</div>
+      <span class="flag past">BOTTLENECK 2023</span>
+      <span class="flag next">SHIFT GPU → ASIC</span>
+    </div>
+    <div class="col-metrics">
+      <div class="metric"><span class="k">P/E NVDA</span><span class="v">~31x</span></div>
+      <div class="metric"><span class="k">AVGO fwd</span><span class="v small">~27x</span></div>
+    </div>
+  </div>
+  <div class="connector"></div>
+
+  <div class="layer hot">
+    <div class="col-role"><b>MÉMOIRE</b><span>HBM / DRAM</span></div>
+    <div class="col-main">
+      <div class="who">SK Hynix <span class="tick">SKHY</span> · Micron <span class="tick">MU</span> · Samsung</div>
+      <div class="what">Inference = memory-bound. HBM sold out → 2027+. Menaces : offre Samsung, CXMT (IPO 8,5 Md$), export controls. Hynix CEO : pire pénurie en 2027, contraint jusqu'à 2030.</div>
+      <span class="flag hot">BOTTLENECK ACTUEL</span>
+    </div>
+    <div class="col-metrics">
+      <div class="metric"><span class="k">P/E MU</span><span class="v cheap">~13x</span></div>
+      <div class="metric"><span class="k">⚠ memory</span><span class="v small rich">P/E bas = pic</span></div>
+    </div>
+  </div>
+  <div class="connector"></div>
+
+  <div class="layer hot">
+    <div class="col-role"><b>STOCKAGE</b><span>NAND / SSD</span></div>
+    <div class="col-main">
+      <div class="who">SanDisk <span class="tick">SNDK</span> · Kioxia · Samsung</div>
+      <div class="what">La couche ratée. Les datacenters IA remplacent les HDD par du SSD enterprise après 3 ans de sous-capex NAND. +700% YTD, marge brute 56% vs ~28% historique. Earnings 5 août.</div>
+      <span class="flag hot">BOTTLENECK 2025-26</span>
+    </div>
+    <div class="col-metrics">
+      <div class="metric"><span class="k">P/E</span><span class="v rich">~64x</span></div>
+      <div class="metric"><span class="k">vs ATH</span><span class="v small rich">−36%</span></div>
+    </div>
+  </div>
+  <div class="connector"></div>
+
+  <div class="layer next-hot">
+    <div class="col-role"><b>RÉSEAU / OPTIQUE</b><span>interconnexion clusters</span></div>
+    <div class="col-main">
+      <div class="who">Broadcom <span class="tick">AVGO</span> · Credo <span class="tick">CRDO</span> · Coherent <span class="tick">COHR</span></div>
+      <div class="what">Relier 100 000 GPU entre eux : switching Ethernet (Tomahawk 6), DSP optiques 400G/lane, transceivers 1.6T→3.2T, co-packaged optics. Le mur suivant après la memory : le débit ENTRE les puces.</div>
+      <span class="flag next">BOTTLENECK 2026-27</span>
+    </div>
+    <div class="col-metrics">
+      <div class="metric"><span class="k">P/E AVGO</span><span class="v rich">~65x</span></div>
+      <div class="metric"><span class="k">Marge brute</span><span class="v small">76,6%</span></div>
+    </div>
+  </div>
+  <div class="connector"></div>
+
+  <div class="layer">
+    <div class="col-role"><b>SERVEURS</b><span>assemblage</span></div>
+    <div class="col-main">
+      <div class="who">Supermicro <span class="tick">SMCI</span> · Dell <span class="tick">DELL</span> · Foxconn · Celestica <span class="tick">CLS</span></div>
+      <div class="what">Racks 8-GPU. Volume énorme, marges fines, zéro moat.</div>
+    </div>
+    <div class="col-metrics">
+      <div class="metric"><span class="k">P/E</span><span class="v">~12-15x</span></div>
+      <div class="metric"><span class="k">Marge</span><span class="v small">faible</span></div>
+    </div>
+  </div>
+  <div class="connector"></div>
+
+  <div class="layer next-hot">
+    <div class="col-role"><b>POWER &amp; FROID</b><span>turbines · grid · cooling</span></div>
+    <div class="col-main">
+      <div class="who">GE Vernova <span class="tick">GEV</span> · Vertiv <span class="tick">VRT</span> · Eaton <span class="tick">ETN</span> · Bloom <span class="tick">BE</span></div>
+      <div class="what">Le mur physique. GEV : commandes Q2 +88% à 24,2 Md$, backlog ~176 Md$, turbines réservées jusqu'à 2030 — et le titre baisse quand même (attentes). VRT : pure-play cooling, fwd &gt;52x. ETN : fwd ~32x, le compromis.</div>
+      <span class="flag next">BOTTLENECK 2027+</span>
+      <span class="flag gap">GAP PORTEFEUILLE</span>
+    </div>
+    <div class="col-metrics">
+      <div class="metric"><span class="k">P/E GEV</span><span class="v">~30x+</span></div>
+      <div class="metric"><span class="k">Backlog GEV</span><span class="v small cheap">176 Md$</span></div>
+    </div>
+  </div>
+  <div class="connector"></div>
+
+  <div class="layer">
+    <div class="col-role"><b>CLOUD</b><span>location compute</span></div>
+    <div class="col-main">
+      <div class="who">AWS · Azure · GCP · CoreWeave <span class="tick">CRWV</span></div>
+      <div class="what">Louent le compute à l'heure. Les hyperscalers captent la marge d'échelle — leur capex est LA variable qui pilote toutes les couches en amont.</div>
+    </div>
+    <div class="col-metrics">
+      <div class="metric"><span class="k">P/E</span><span class="v">~28-35x</span></div>
+      <div class="metric"><span class="k">Variable clé</span><span class="v small">capex</span></div>
+    </div>
+  </div>
+  <div class="connector"></div>
+
+  <div class="layer contested">
+    <div class="col-role"><b>MODÈLES</b><span>training + inference</span></div>
+    <div class="col-main">
+      <div class="who">Anthropic · OpenAI · Mistral · Moonshot · Z.ai · DeepSeek</div>
+      <div class="what">Choc Kimi K3 (17/07) : open-weight quasi-frontier gratuit → le token se commoditise. Réponse des labs : verticaliser vers le bas (agents, apps) — ils deviennent concurrents de la couche suivante. Ton fournisseur est ton futur rival.</div>
+      <span class="flag war">COMMODITISATION EN COURS</span>
+    </div>
+    <div class="col-metrics">
+      <div class="metric"><span class="k">Valo</span><span class="v small">privé, x revenus</span></div>
+      <div class="metric"><span class="k">Prix token</span><span class="v small cheap">÷10 / an</span></div>
+    </div>
+  </div>
+  <div class="connector"></div>
+
+  <div class="layer contested">
+    <div class="col-role"><b>OPS / APPLI</b><span>la couche en guerre</span></div>
+    <div class="col-main">
+      <div class="who">Palantir <span class="tick">PLTR</span> · ServiceNow <span class="tick">NOW</span> · Salesforce <span class="tick">CRM</span> · <b style="color:var(--forest)">Forest/Alasta</b></div>
+      <div class="what">Le marché price "les agents tuent le SaaS" : NOW −50% sur un an, CRM à 12x fwd malgré Agentforce +205% (ARR 1,2 Md$). Survivent ceux dont les agents DÉPENDENT : system-of-record + couche d'exécution + gouvernance. Exactement le pari Forest — mais face à NOW, CRM, PLTR et aux labs qui descendent.</div>
+      <span class="flag war">REPRICING SAAS</span>
+      <span class="flag you">FOREST : THÈSE VALIDÉE, CONCURRENCE MAXIMALE</span>
+    </div>
+    <div class="col-metrics">
+      <div class="metric"><span class="k">P/E PLTR</span><span class="v rich">145x</span></div>
+      <div class="metric"><span class="k">P/E CRM fwd</span><span class="v cheap">12x</span></div>
+      <div class="metric"><span class="k">NOW fwd</span><span class="v small">25x</span></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="war-box">
+  <h2>La ligne de fracture de la couche Ops</h2>
+  <p>La question n'est pas "AI ou pas AI". C'est : es-tu la couche que les agents remplacent, ou la couche dont les agents dépendent ?</p>
+  <div class="vs">
+    <div class="side dead">
+      <h3>✕ Remplaçable</h3>
+      <p>SaaS à licence par siège, UI comme produit, workflows que l'agent peut exécuter lui-même. Le token à ÷10/an dévore cette couche.</p>
+    </div>
+    <div class="side alive">
+      <h3>✓ Indispensable</h3>
+      <p>System-of-record (les données vivent chez toi), couche d'exécution (l'agent doit passer par toi pour agir), gouvernance (audit trail, human-in-the-loop, DORA). Plus d'agents = plus de valeur. Pari Forest.</p>
+    </div>
+  </div>
+</div>
+
+<div class="strip">
+  <h2>La migration du bottleneck</h2>
+  <div class="timeline">
+    <div class="t-cell done">
+      <div class="t-year">2023</div>
+      <div class="t-what">GPU</div>
+      <div class="t-note">Pénurie H100</div>
+    </div>
+    <div class="t-cell done">
+      <div class="t-year">2024-25</div>
+      <div class="t-what">HBM</div>
+      <div class="t-note">Hynix/MU sold out</div>
+    </div>
+    <div class="t-cell now">
+      <div class="t-year">2025-26</div>
+      <div class="t-what">NAND</div>
+      <div class="t-note">SNDK +700% — la couche ratée</div>
+    </div>
+    <div class="t-cell next">
+      <div class="t-year">2026-27</div>
+      <div class="t-what">Packaging + Optique</div>
+      <div class="t-note">BESI ×2,3 commandes · co-packaged optics</div>
+    </div>
+    <div class="t-cell next">
+      <div class="t-year">2027+</div>
+      <div class="t-what">Power &amp; grid</div>
+      <div class="t-note">Turbines réservées → 2030, transformateurs 4-5 ans</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  P/E trailing/forward approximatifs, 21-23 juillet 2026, sources publiques — GEV : divergence selon mesure GAAP/ajustée. SOX en bear market depuis le 17/07 (choc Kimi K3). Rappel memory : P/E bas sur earnings de pic = prudence. Ceci n'est pas un conseil d'investissement.
+</footer>
+
+</body>
+</html>
